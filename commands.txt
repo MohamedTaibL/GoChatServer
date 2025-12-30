@@ -1,0 +1,13 @@
+DATABASE_URL = postgres://gin:gin@localhost:5432/ginchat?sslmode=disable
+
+--To run the database with docker: 
+
+docker run --name gin-postgres \
+  -e POSTGRES_USER=gin \
+  -e POSTGRES_PASSWORD=gin \
+  -e POSTGRES_DB=ginchat \
+  -p 5432:5432 \
+  -d postgres:16
+
+
+
