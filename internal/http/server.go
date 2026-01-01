@@ -38,6 +38,7 @@ func (s *Server) registerRoutes() {
 	s.router.POST("/signup", handlers.Signup(s.db))
 	s.router.POST("/login", handlers.Login(s.db))
 	s.router.POST("/validate" , handlers.Validate)
+	s.router.GET("/users/search" , handlers.SearchUsers(s.db))
 	
 }
 

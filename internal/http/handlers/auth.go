@@ -4,6 +4,7 @@ import (
 	"myproject/internal/auth"
 	"net/http"
 	"regexp"
+
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -43,8 +44,6 @@ type LoginRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
 }
-
-
 
 func Signup(db *pgxpool.Pool) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
@@ -154,44 +153,22 @@ func Login(db *pgxpool.Pool) gin.HandlerFunc {
 	}
 }
 
-
-func Validate(ctx *gin.Context){
-	var token string
-	{
-		t, err := auth.ExtractToken(ctx)
-		if err != nil {
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid authorization"})
-			ctx.Abort()
-			return
-		}
-		token = t
+func ValidateHelper(ctx *gin.Context) error {
+	token, err := auth.ExtractToken(ctx)
+	if err != nil {
+		return err
 	}
 
-	_ , err := auth.ValidateToken(token) 
+	_, err = auth.ValidateToken(token)
+	return err
+}
 
-	if (err != nil){
-		ctx.JSON(http.StatusUnauthorized , gin.H{
-			"error" : "Invalid authorization",
+func Validate(ctx *gin.Context) {
+	if err := ValidateHelper(ctx); err != nil {
+		ctx.JSON(http.StatusUnauthorized, gin.H{
+			"error": "Invalid authorization",
 		})
-
+		ctx.Abort()
 		return
 	}
-
-	ctx.JSON(http.StatusOK , gin.H{
-		"message" : "you're in!",
-	})
-	
-
-
-
-	//For now i'll just authorize 
-
-	ctx.JSON(http.StatusOK , gin.H{
-		"message" : "You're good.",
-	})
-
-
-		
-
-
 }
